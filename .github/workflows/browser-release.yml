@@ -2,6 +2,11 @@ name: BAI Browser Windows release
 
 on:
   push:
+    branches:
+      - main
+    paths:
+      - 'browser/**'
+      - '.github/workflows/browser-release.yml'
     tags:
       - 'v*.*.*'
   workflow_dispatch:
@@ -11,13 +16,19 @@ permissions:
 
 jobs:
   package:
-    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
+      - name: Check out only the browser at the triggering commit
+        shell: pwsh
+        run: |
+          # The legacy Chromium tree contains a gitlink without submodule metadata.
+          # Materialize only the standalone browser, with no persisted credentials.
+          git init --quiet
+          git fetch --no-tags --depth=1 "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git" $env:GITHUB_SHA
+          if ($LASTEXITCODE -or (git rev-parse FETCH_HEAD) -ne $env:GITHUB_SHA) {throw "Could not verify source revision"}
+          git restore --source=FETCH_HEAD --worktree -- browser
+          if ($LASTEXITCODE) {throw "Browser checkout failed"}
       - uses: actions/setup-node@v6
         with:
           node-version: 24
@@ -34,7 +45,7 @@ jobs:
         run: |
           ./browser/package.ps1
           $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'browser/BAI Browser.exe').Path).Version.ToString(3)
-          if ("v$version" -ne $env:GITHUB_REF_NAME) {throw "Tag does not match assembly version"}
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and "v$version" -ne $env:GITHUB_REF_NAME) {throw "Tag does not match assembly version"}
           $dest = Join-Path $env:RUNNER_TEMP 'install-check'
           $setup = Get-Item 'browser/dist/*-Setup.exe'
           $run = Start-Process -FilePath $setup.FullName -WindowStyle Hidden -PassThru -Wait -ArgumentList '/VERYSILENT','/NOICONS','/SP-','/NORESTART','/SUPPRESSMSGBOXES',('/DIR="' + $dest + '"')
@@ -60,6 +71,7 @@ jobs:
             browser/RELEASE.md
 
   publish:
+    if: startsWith(github.ref, 'refs/tags/v')
     needs: package
     runs-on: ubuntu-latest
     timeout-minutes: 5
