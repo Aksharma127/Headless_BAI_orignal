@@ -1,299 +1,173 @@
-# Headless BAI (Behavior-Adaptive Interface)
+<h1 align="center"><img src="browser/ui/mark.svg" width="32" height="32" alt=""> BAI Browser</h1>
 
-[![CI — Headless BAI](https://github.com/Aksharma127/Headless_BAI_orignal/actions/workflows/ci.yml/badge.svg)](https://github.com/Aksharma127/Headless_BAI_orignal/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/release/python-3110/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+<p align="center">
+  <strong>Find the section you came for.</strong><br>
+  BAI is a Windows browser that brings relevant sections higher on the page.<br>
+  You choose which sites can adapt to your searches and reading habits.
+</p>
 
-## BAI Browser for Windows
+<p align="center">
+  <a href="https://github.com/Aksharma127/Headless_BAI_orignal/releases/download/v1.0.1/BAI-Browser-1.0.1-Windows-x64-Setup.exe"><strong>Download for Windows x64</strong></a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Aksharma127/Headless_BAI_orignal/releases/download/v1.0.1/BAI-Browser-1.0.1-Windows-x64-Portable.zip">Portable ZIP</a>
+  &nbsp; · &nbsp;
+  <a href="https://github.com/Aksharma127/Headless_BAI_orignal/releases/tag/v1.0.1">Release notes · v1.0.1</a>
+  &nbsp; · &nbsp;
+  <a href="#build-from-source">Build from source</a>
+</p>
 
-[Download the latest release](https://github.com/Aksharma127/Headless_BAI_orignal/releases/latest) · [Browser source and build instructions](browser/) · [Adaptive guide and simulator](adaptive-guide/)
+![Illustration of four results. Setting the focus to Foundation moves Foundation press releases from fourth to first. The other three items keep their relative order.](docs/assets/search-focus.svg)
 
-Run the Windows x64 installer or extract the portable ZIP. Open a public page and choose **Adapt → Enable for this site**. BAI uses your search focus, section clicks and reading time to promote matching content on compatible pages. Choose **Original** to restore the website. Learning is optional and local to each site.
+Looking for a press announcement among dozens of Python releases? Set **Search focus** to `Foundation`. On a compatible results page, BAI can move the announcement above the version numbers. Choose **Original** to put the page back.
 
-The desktop browser runs independently of the original project described below. This unsigned prototype needs Microsoft Edge WebView2 and .NET Framework. Avoid sensitive browsing.
+> [!IMPORTANT]
+> **v1.0.1 is the first public release.** The builds are unsigned and the browser has not had a security audit. Explore public pages with BAI. Keep banking, payments, private messages, and sensitive sign-ins in your regular browser.
 
-## Original Headless BAI project
+## Get started
 
-> **Autonomous, machine-learning-powered UI layout engine that dynamically reconfigures web interfaces in real-time based on user interaction telemetry and behavioral intent cohorts.**
+Use Windows 10 or 11 on x64 with the [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) and [.NET Framework 4.6.2 or later](https://dotnet.microsoft.com/en-us/download/dotnet-framework).
 
----
+| Download | How to run it |
+| --- | --- |
+| [Windows installer](https://github.com/Aksharma127/Headless_BAI_orignal/releases/download/v1.0.1/BAI-Browser-1.0.1-Windows-x64-Setup.exe) | Run the setup EXE. Open **BAI Browser** from the Start menu. It installs for your Windows account. |
+| [Portable edition](https://github.com/Aksharma127/Headless_BAI_orignal/releases/download/v1.0.1/BAI-Browser-1.0.1-Windows-x64-Portable.zip) | Extract the entire ZIP, then open **BAI Browser.exe**. Keep the DLLs and `ui` folder next to it. |
 
-## Table of Contents
-1. [Executive Summary & Impact](#executive-summary--impact)
-2. [High-Level System Architecture](#high-level-system-architecture)
-3. [Core Mathematical Models & Algorithms](#core-mathematical-models--algorithms)
-4. [Engineering Decision Records (ADRs)](#engineering-decision-records-adrs)
-5. [Continuous Integration & Automated Verification](#continuous-integration--automated-verification)
-6. [Evaluator & Quick Start Guide](#evaluator--quick-start-guide)
-7. [Directory Structure](#directory-structure)
+Both editions save data on your PC and run without a BAI server, Python, or an API key.
 
----
+<details>
+<summary><strong>Verify a download with PowerShell</strong></summary>
 
-## Executive Summary & Impact
+Open PowerShell in the download folder. Run the command for the file you downloaded and compare its hash with the matching filename in [SHA256SUMS.txt](https://github.com/Aksharma127/Headless_BAI_orignal/releases/download/v1.0.1/SHA256SUMS.txt).
 
-Modern web interfaces are overwhelmingly static, forcing diverse user personas—from rapid bargain hunters to deep technical evaluators—into identical visual hierarchies. **Headless BAI (Behavior-Adaptive Interface)** solves this by decoupling the visual structure of a website from its underlying behavioral data, creating a closed-loop system where interfaces autonomously reorganize to minimize user friction.
-
-Designed with rigorous systems engineering principles, Headless BAI operates as a lightweight, non-blocking telemetry and orchestration engine.
-
-### Key Performance & Architectural Achievements
-*   **Zero Main-Thread Blocking:** Telemetry capture (`sensor.js`) operates via passive event listeners and buffered asynchronous micro-batches, guaranteeing **< 1ms** main-thread execution overhead.
-*   **Robust Network Fault Tolerance:** Implements circular memory queues and automated retry loops to survive transient network drops and aggressive ad-blocker environments.
-*   **GPU-Accelerated DOM Reordering:** Bypasses expensive browser layout reflows and DOM thrashing entirely by utilizing a dedicated FLIP (First, Last, Invert, Play) animation engine (`actuator.js`).
-*   **Uncompromising Observability & CI/CD:** Protected by a hardened GitHub Actions CI pipeline running 30 real-world pytest unit tests and integration smoke tests against actual backend services (Redis/FastAPI).
-*   **Honest Graceful Degradation:** Features a standalone `DEMO_MODE` that bypasses heavy ML/Playwright runtime dependencies by serving genuine, pre-computed K-Means clustering outputs, guaranteeing 100% uptime for academic evaluators and portfolio demonstrations.
-
----
-
-## High-Level System Architecture
-
-Headless BAI is split into three decoupled subsystems: **Frontend Telemetry & Actuation**, **Backend Ingestion & In-Memory Cache**, and the **Offline Machine Learning Pipeline**.
-
-```mermaid
-flowchart TD
-    %% Define Subsystems
-    subgraph Frontend [1. Frontend: Telemetry & Actuation]
-        S[sensor.js<br>Telemetry Capture] -->|Buffered Micro-Batches| B[Navigator Beacon / Fetch]
-        G[ghost-overlay.js<br>ML Cohort Simulator] -->|Pointer Events| S
-        A[actuator.js<br>FLIP Animation Engine] -->|Transforms DOM| DOM[Client Web Interface]
-    end
-
-    subgraph Backend [2. Backend: Ingestion & Verification]
-        B -->|POST /api/ingest| F[FastAPI Server]
-        F -->|Pydantic Validation| V[Schema Guards]
-        V -->|Write-Behind Queue| R[(Redis Cache)]
-        V -->|Async Background Task| DB[(Supabase SQL)]
-        F -->|GET /api/layout| A
-    end
-
-    subgraph ML [3. Offline Machine Learning Pipeline]
-        SCHED[APScheduler<br>Background Worker] -->|Fetch Raw Events| DB
-        SCHED -->|1. Filter| BOT[bot_detector.py<br>Variance & Freq Filters]
-        BOT -->|2. Feature Extraction| EXP[Exponential Decay Matrix]
-        EXP -->|3. Cluster| KMeans[Scikit-Learn K-Means<br>Cohort Classification]
-        KMeans -->|4. Persist| CACHE[cache/layout_order.json<br>Fallback Storage]
-        CACHE -->|Read on Demand| F
-    end
-
-    %% Styling
-    classDef primary fill:#0f172a,stroke:#3b82f6,stroke-width:2px,color:#f8fafc;
-    classDef database fill:#1e1b4b,stroke:#8b5cf6,stroke-width:2px,color:#f8fafc;
-    classDef worker fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#f8fafc;
-    classDef client fill:#334155,stroke:#94a3b8,stroke-width:1px,color:#f8fafc;
-    
-    class S,B,G,A,F,V primary;
-    class R,DB,CACHE database;
-    class SCHED,BOT,EXP,KMeans worker;
-    class DOM client;
+```powershell
+Get-FileHash .\BAI-Browser-1.0.1-Windows-x64-Setup.exe -Algorithm SHA256
+Get-FileHash .\BAI-Browser-1.0.1-Windows-x64-Portable.zip -Algorithm SHA256
 ```
 
----
+</details>
 
-## Core Mathematical Models & Algorithms
+### Try it on Python.org
 
-### 1. Bot Detection & Interaction Filtering (`bot_detector.py`)
-To prevent data poisoning from automated scrapers and autoclickers, the ingestion pipeline passes all interaction batches through three rigorous statistical filters prior to clustering.
+1. In BAI, open [Python.org's results for “release”](https://www.python.org/search/?q=release).
+2. Click **Adapt** in the toolbar, then **Enable for this site**.
+3. Replace the text in **Search focus** with `Foundation` and press **Enter**.
+4. Click a heading in the side panel to jump to it. Switch between **Original** and **Adapted** to compare.
 
-#### Spatial Variance Filter
-Calculates the sample variance of screen coordinates $(x_i, y_i)$ across a session of $N$ events. Tight, unnatural coordinate clusters (e.g., automated scripts clicking a specific coordinate) are flagged if total variance falls below threshold $\theta_{\text{space}}$:
-$$\sigma^2_{\text{total}} = \left( \frac{1}{N-1} \sum_{i=1}^{N} (x_i - \bar{x})^2 \right) + \left( \frac{1}{N-1} \sum_{i=1}^{N} (y_i - \bar{y})^2 \right)$$
-$$\text{Flagged if: } \sigma^2_{\text{total}} < \theta_{\text{space}} \quad (\theta_{\text{space}} = 10.0)$$
+The diagram shows a simplified example. Live results change, so try a word from another heading if the Foundation result is missing.
 
-#### Temporal Variance Filter
-Examines the regularity of time intervals $\Delta t_i = t_{i+1} - t_i$ between successive clicks. Autoclickers exhibiting highly regular, machine-speed intervals produce near-zero interval variance, whereas genuine human interaction exhibits highly stochastic timing:
-$$\text{Var}(\Delta t) = \frac{1}{N-2} \sum_{i=1}^{N-1} (\Delta t_i - \overline{\Delta t})^2$$
-$$\text{Flagged if: } \text{Var}(\Delta t) < \theta_{\text{time}} \quad (\theta_{\text{time}} = 100.0)$$
+## What changes on a website
 
-#### Click Frequency Thresholding
-Measures absolute interaction speed over the session duration. High-frequency bursts exceeding human physical limits are flagged:
-$$\mathcal{F} = \frac{N}{\max(t) - \min(t)} \cdot 1000$$
-$$\text{Flagged if: } \mathcal{F} > \theta_{\text{freq}} \quad (\theta_{\text{freq}} = 10.0 \text{ Hz})$$
+| Page structure | What BAI can do |
+| --- | --- |
+| A list or grid of compatible cards | Bring matching cards forward in one group and highlight the strongest heading. |
+| An article with headings | Highlight a match and offer jump links without moving paragraphs. |
+| A page without recognizable headings or relevant matches | Keep the original order. You can change the focus or try another page. |
 
-> **Deterministic Decision Rule:** A session is classified as an automated bot if and only if it triggers **all three** flags simultaneously, ensuring zero false-positive rate for fast human navigators.
+BAI uses CSS to change the visual order. Keyboard navigation and screen readers may still follow the underlying document order. Choose **Original** if the two sequences make navigation difficult.
 
----
+This release focuses on public web pages. Browser extensions and some sign-in and pop-up flows are unsupported.
 
-### 2. Intent Clustering & Preference Weight Matrix
-Once filtered, human sessions are transformed into continuous feature vectors representing section preference. To account for evolving user intent over time, Headless BAI applies an exponential decay model where recent interactions outweigh historical clicks.
+## How BAI chooses what comes first
 
-For each section $s \in \mathcal{S}$, the preference weight $w_{s, t}$ at interaction step $t$ is updated via:
-$$w_{s, t} = \alpha \cdot \mathbb{I}(s_t = s) + (1 - \alpha) \cdot w_{s, t-1}$$
-where $\alpha \in (0, 1)$ is the learning rate ($\alpha = 0.2$), and $\mathbb{I}$ is the indicator function.
+**Your current search wins.** BAI looks for words in headings that match your browser search, a search term in the URL, or a focus you enter in the Adapt panel. Editing the focus does not send another query to a search engine.
 
-The resulting session matrix $X \in \mathbb{R}^{M \times |\mathcal{S}|}$ (for $M$ sessions) is clustered using **K-Means** ($k=3$) to identify dominant behavioral cohorts (e.g., Bargain Hunters, Feature Researchers). The global layout order is derived by ranking sections in descending order of the mean cluster centers, ensuring the layout adapts to the dominant intent of the current traffic cohort.
+**Past reading helps break ties.** After two qualifying interactions on a site, BAI starts using what it has learned there. A click on a section counts four times as much as a reading signal. BAI estimates reading by checking which heading stays near the upper middle of the active view for about seven seconds.
 
----
+New signals normally take effect on the next page. To try them now, clear **Search focus**, press **Enter**, and choose **Apply latest learning**.
 
-## Engineering Decision Records (ADRs)
+<details>
+<summary><strong>Ranking algorithm, limits, and a worked example</strong></summary>
 
-### ADR 1: `DEMO_MODE` and Honest Graceful Degradation
-*   **Context:** The full ML pipeline relies on heavy native C-libraries (`numpy`, `scikit-learn`) and active connections to Supabase and Redis. Evaluators or CI pipelines executing the project in constrained environments often encounter startup crashes if these dependencies are absent.
-*   **Decision:** We implemented a decoupled, non-fatal startup architecture in `main.py`. Database and caching connections are wrapped in robust `try/except` blocks; if unreachable, the server logs a warning and transitions to a `degraded` health status rather than crashing. 
-*   **Consequence:** When `DEMO_MODE=true` is set, the server actively skips live ML clustering and serves genuine, pre-computed clustering outputs from `cache/layout_order.json`. Every API response explicitly includes a `source` field (`cache`, `live_ml`, or `cache_fallback`), ensuring complete operational honesty and 100% runtime availability.
+The [ranking model](browser/ui/model.js) runs locally and matches words. It can miss synonyms. For example, searching for `cost` may miss a heading called `Pricing`.
 
-### ADR 2: Network Resiliency & Privacy Survival in `sensor.js`
-*   **Context:** Frontend telemetry scripts frequently suffer data loss during mobile network drops or tab closures, and routinely crash when strict privacy settings (e.g., Safari Incognito, uBlock Origin) block access to `localStorage`.
-*   **Decision:** `sensor.js` implements an in-memory UUID fallback mechanism if `localStorage` access throws a security exception. For data transmission, it attempts to use the non-blocking `navigator.sendBeacon` API; if the payload exceeds beacon limits or fails, it falls back to a `fetch` call with `keepalive: true`.
-*   **Consequence:** If an active network drop causes the fetch to fail, the lost telemetry batch is automatically re-prepended to the in-memory circular buffer (`clickBuffer`), guaranteeing zero data loss across intermittent network states.
+- **Match.** BAI normalizes text, drops common words and numeric-only terms, and keeps up to 16 distinct terms per heading or query. Each shared term adds 5 points.
+- **Learn.** Each term in the heading of a clicked section gains 1 point. A reading signal adds 0.25. Previous weights shrink by 6% per accepted signal and halve over seven days. The profile keeps the 160 highest-weight term identifiers per site.
+- **Rank.** After two signals, BAI sums the heading's decayed term weights and divides by the square root of its term count. It ignores a bonus of 0.14 or less and caps the bonus at 3. Equal scores keep the original page order.
 
-### ADR 3: Zero-Thrashing FLIP Animation Engine (`actuator.js`)
-*   **Context:** Directly manipulating DOM hierarchy or animating layout properties (`top`, `left`, `margin`) forces the browser to execute synchronous layout calculations (reflows), severely degrading visual framerates on mobile devices.
-*   **Decision:** We implemented the **FLIP (First, Last, Invert, Play)** animation technique. `actuator.js` calculates initial bounding boxes, instantly modifies the DOM tree, calculates new bounding boxes, applies negative GPU-accelerated CSS `translate` transforms to invert the visual change, and finally transitions the transforms to zero.
-*   **Consequence:** Layout restructuring executes at a buttery-smooth 60 FPS. Furthermore, the engine queries `window.matchMedia('(prefers-reduced-motion: reduce)')`, instantly bypassing animations if an accessibility preference is detected.
+**Example.** A heading matching `Foundation` earns at least 5 points. A frequently visited heading with no matching words can earn at most 3. You can change tasks without resetting your preferences.
 
----
+The [page script](browser/ui/site.js) checks up to 72 eligible headings in the top-level document and selects the largest compatible group of neighboring cards. The [side panel](browser/ui/browser.js) shows up to eight headings. BAI excludes groups inside tables and ordered lists. It also checks for sensitive pages, but those checks can miss some sites.
 
-## Continuous Integration & Automated Verification
+</details>
 
-The repository is protected by a production-grade GitHub Actions CI pipeline (`.github/workflows/ci.yml`) configured for the latest Node.js 24 runtime environment.
+## Privacy and controls
 
-### Automated Verification Pipeline Stages
-1.  **Environment Setup:** Checks out code (`actions/checkout@v6`), provisions Python 3.11 (`actions/setup-python@v6`), and spawns an ephemeral **Redis 7 Alpine** service container.
-2.  **Application Bootstrap:** Launches the FastAPI backend in `DEMO_MODE=true` and runs an active polling loop waiting for the server to pass health checks.
-3.  **Endpoint Smoke Verification:** Executes direct integration assertions against `/health` (verifying `status=ok`, `redis=connected`, `demo_mode=true`) and `/api/layout` (verifying schema shape, section geometry, and `source` tags).
-4.  **Rigorous Pytest Execution:** Invokes pytest across 30 real unit tests targeting actual importable functions (zero mocks).
-5.  **Artifact Generation:** Generates a complete HTML test report (`pytest-html`) and archives it as a downloadable build artifact (`actions/upload-artifact@v6`).
+Learning starts **off**. Permission applies to one origin (protocol, hostname, and port). Enabling `https://www.python.org` leaves `https://docs.python.org` off.
 
-```
-============================= test session starts ==============================
-platform linux -- Python 3.11.15, pytest-8.2.2, py-1.11.0, pluggy-1.5.0
-configfile: pyproject.toml
-plugins: html-4.1.1, metadata-3.1.1
-collected 30 items
+| Control | What it changes |
+| --- | --- |
+| **Original** | Restores this page and pauses learning in this tab. Saved preferences remain available. |
+| **Turn off and forget this site** | Removes that origin's learned weights and permission. Bookmarks and site cookies remain. |
+| **History → Clear this list** | Clears the recent pages shown in this window. WebView2 keeps its own browsing data. |
 
-tests/test_core_logic.py::TestSpatialVariance::test_identical_points_returns_zero PASSED
-tests/test_core_logic.py::TestSpatialVariance::test_known_variance PASSED
-tests/test_core_logic.py::TestSpatialVariance::test_high_spread_exceeds_threshold PASSED
-tests/test_core_logic.py::TestSpatialVariance::test_tight_cluster_below_threshold PASSED
-tests/test_core_logic.py::TestSpatialVariance::test_empty_input_returns_inf PASSED
-tests/test_core_logic.py::TestSpatialVariance::test_single_point_returns_inf PASSED
-tests/test_core_logic.py::TestTemporalVariance::test_perfectly_regular_intervals_returns_zero PASSED
-tests/test_core_logic.py::TestTemporalVariance::test_irregular_intervals_has_positive_variance PASSED
-tests/test_core_logic.py::TestTemporalVariance::test_known_interval_variance PASSED
-tests/test_core_logic.py::TestTemporalVariance::test_too_few_timestamps_returns_inf PASSED
-tests/test_core_logic.py::TestFrequency::test_known_frequency PASSED
-tests/test_core_logic.py::TestFrequency::test_low_frequency_human PASSED
-tests/test_core_logic.py::TestFrequency::test_high_frequency_bot PASSED
-tests/test_core_logic.py::TestFrequency::test_single_timestamp_returns_zero PASSED
-tests/test_core_logic.py::TestFrequency::test_empty_returns_zero PASSED
-tests/test_core_logic.py::TestIsBot::test_bot_pattern_detected PASSED
-tests/test_core_logic.py::TestIsBot::test_human_pattern_not_flagged PASSED
-tests/test_core_logic.py::TestIsBot::test_too_few_clicks_returns_false PASSED
-tests/test_core_logic.py::TestIsBot::test_empty_clicks_returns_false PASSED
-tests/test_core_logic.py::TestIsBot::test_high_freq_but_high_spatial_variance_is_human PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_valid_interaction PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_negative_x_rejected PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_negative_y_rejected PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_zero_timestamp_rejected PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_negative_timestamp_rejected PASSED
-tests/test_core_logic.py::TestInteractionSchema::test_zero_coordinates_accepted PASSED
-tests/test_core_logic.py::TestIngestPayloadSchema::test_valid_payload_accepted PASSED
-tests/test_core_logic.py::TestIngestPayloadSchema::test_empty_session_id_rejected PASSED
-tests/test_core_logic.py::TestIngestPayloadSchema::test_oversized_session_id_rejected PASSED
-tests/test_core_logic.py::TestIngestPayloadSchema::test_none_domain_defaults_to_unknown PASSED
+Web searches go to your chosen provider (Google by default, Bing or DuckDuckGo under **Customize**). BAI holds the search focus in tab memory for about 30 minutes. Search URLs may remain in history. Sites can observe layout changes and may infer your interests.
 
-============================== 30 passed in 0.84s ==============================
+<details>
+<summary><strong>Where data lives on Windows</strong></summary>
+
+| Location | Contents |
+| --- | --- |
+| `%LOCALAPPDATA%\BAI Browser\Interface` | Browser preferences, bookmarks, shortcuts, site permissions, and topic weights |
+| `%LOCALAPPDATA%\BAI Browser\Sites` | WebView2 website data, including cookies, cache, and potentially browsing records |
+
+The learning profile stores compact identifiers derived from heading words and their weights. These identifiers are not encrypted. The adaptation script does not read typed form values or inspect content inside frames.
+
+For a separate test profile, launch `& '.\BAI Browser.exe' --test-profile` in PowerShell. This creates a new folder under the Windows temporary directory. The browser leaves it there after closing.
+
+</details>
+
+## Build from source
+
+The desktop app uses **C#**, **Windows Forms**, **WebView2**, and **JavaScript**. For the current `main` branch, use PowerShell on Windows with Git and Node.js 24. The build script downloads and verifies a pinned WebView2 SDK from NuGet.
+
+```powershell
+git clone --depth 1 --sparse https://github.com/Aksharma127/Headless_BAI_orignal.git BAI
+git -C BAI sparse-checkout set browser
+Set-Location .\BAI\browser
+node --test tests.mjs
+.\build.ps1
+& '.\BAI Browser.exe'
 ```
 
----
+For the [first release source](https://github.com/Aksharma127/Headless_BAI_orignal/tree/v1.0.1/browser), add `--branch v1.0.1` to the clone command. Close the app before rebuilding. Run `.\package.ps1` to create the installer, portable ZIP, and checksums under `dist\`.
 
-## Evaluator & Quick Start Guide
+### Inside the browser
 
-### 1. Running the Backend Server Locally (`DEMO_MODE`)
-To run the server without configuring Supabase or compiling heavy ML libraries, simply enable `DEMO_MODE`.
+The Windows host runs the browser interface and websites in separate WebView2 environments. On an enabled page, the page script reports headings and interaction signals. The browser ranks them locally and sends back the order and highlight instructions. The page receives no copy of your saved topic weights.
 
-```bash
-# Navigate to project directory
-cd bai-final-year
+| Start here | What to look for |
+| --- | --- |
+| [Windows host](browser/Browser.cs) | Tabs, navigation, and checks on messages from pages |
+| [Browser interface](browser/ui/browser.js) | Per-site permissions, tab focus, bookmarks, history, and the Adapt panel |
+| [Page adapter](browser/ui/site.js) | Heading discovery, reading and click signals, layout checks, and restoration |
+| [Ranking model](browser/ui/model.js) · [Tests](browser/tests.mjs) | Query matching, learning, decay, and the rules that keep ties stable |
+| [Build](browser/build.ps1) · [Packaging](browser/package.ps1) · [Release workflow](.github/workflows/browser-release.yml) | SDK verification, installer creation, and checks that both downloads contain identical app files |
 
-# Create and activate virtual environment
-python3 -m venv venv
-source venv/bin/activate
+[![Windows package checks](https://github.com/Aksharma127/Headless_BAI_orignal/actions/workflows/browser-release.yml/badge.svg?branch=main)](https://github.com/Aksharma127/Headless_BAI_orignal/actions/workflows/browser-release.yml)
 
-# Install lightweight dependencies
-pip install fastapi uvicorn pydantic python-dotenv
+The [v1.0.1 workflow](https://github.com/Aksharma127/Headless_BAI_orignal/actions/runs/52754200263) ran 10 browser tests, installed the EXE on a Windows runner, extracted the portable ZIP, and compared both sets of app files with the build output.
 
-# Start server with DEMO_MODE enabled
-DEMO_MODE=true uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
-```
+<details>
+<summary><strong>Troubleshooting</strong></summary>
 
-*   **Check Health:** Visit `http://localhost:8000/health`
-*   **View OpenAPI Docs:** Visit `http://localhost:8000/docs`
-*   **Check Layout Output:** Visit `http://localhost:8000/api/layout`
+- **The portable app won't start.** Extract the entire archive first. Check that the `ui` folder and all three DLLs sit beside the EXE, and that the WebView2 Runtime is installed.
+- **A page stays in the same order.** Open **Adapt** on that exact site. Try a word from a visible heading. An article may support jump links only, and the best match may already be first.
+- **A previous topic keeps winning.** Clear **Search focus**, press **Enter**, and try **Apply latest learning**. To start over on that site, choose **Turn off and forget this site**.
+- **The build cannot replace the EXE.** Close the copy running from your build folder before running the script again.
 
----
+See the [browser guide](browser/README.md#keyboard-shortcuts) for keyboard shortcuts and build options.
 
-### 2. Running the Frontend Demo & Ghost User Visualizer
-The frontend operates as a pure HTML/JS client and can be tested immediately using any local web server.
+</details>
 
-```bash
-# From bai-final-year directory, start a simple static file server
-python3 -m http.server 3000
-```
-Open your browser to: `http://localhost:3000/frontend/demo-website/index.html`
+## Project background
 
-#### Interacting with the Ghost User Simulator
-1.  Look at the bottom-right corner of the demo page to locate the **👻 Ghost User ML Sim** floating control panel.
-2.  Click on any of the three simulated persona cards:
-    *    **Bargain Hunter**
-    *    **Feature Researcher**
-    *    **Proof Seeker**
-3.  Observe the stylized ghost cursor navigate the page via smooth Bezier curves, perform exploratory clicks with visible ripple effects, and automatically trigger the `actuator.js` FLIP animation engine to instantly reorganize the page layout!
+**BAI** stands for **Behavior-Adaptive Interface**. [Akshit Sharma](https://github.com/Aksharma127) started it as a final-year engineering project. Two related projects live alongside the browser.
 
----
+- [Adaptive guide and simulator](adaptive-guide/README.md) — A separate FastAPI and SQLite app. The guide learns from readers who opt in. The simulator uses synthetic visits. Neither feeds the desktop browser.
+- [Original Headless BAI project](bai-final-year/) — The earlier backend, demo website, and [research documentation](bai-final-year/docs/ARCHITECTURE.md).
 
-### 3. Executing the Test Suite
-To run the full unit test suite locally:
+**Licensing.** There is currently no top-level license file. See the [browser credits](browser/DESIGN.md) and [guide credits](adaptive-guide/DESIGN.md) for artwork, fonts, and third-party notices.
 
-```bash
-# Install test dependencies
-pip install pytest pytest-html httpx
+## Help improve the next release
 
-# Execute test suite with short traceback
-pytest tests/ -v --tb=short
-```
-
----
-
-## Directory Structure
-
-```
-Headless_BAI_orignal/
-├── .github/
-│   └── workflows/
-│       └── ci.yml                  # GitHub Actions CI/CD pipeline (Node 24 compatible)
-├── backend/                        # Root legacy entrypoint wrapper
-│   └── main.py
-└── bai-final-year/                 # Core application package
-    ├── backend/
-    │   ├── filters/
-    │   │   └── bot_detector.py     # Statistical filtering algorithms (variance & freq)
-    │   ├── jobs/
-    │   │   └── process_events.py   # Background ML clustering job orchestration
-    │   ├── routers/
-    │   │   ├── admin.py            # Administrative endpoints
-    │   │   └── ingest.py           # Telemetry ingestion endpoints
-    │   ├── main.py                 # FastAPI core application & DEMO_MODE bootstrap
-    │   ├── schemas.py              # Pydantic validation models
-    │   └── requirements.txt        # Backend dependency declarations
-    ├── cache/
-    │   ├── layout_order.json       # Pre-computed layout order fallback
-    │   ├── section_layout.json     # Pre-computed section geometry fallback
-    │   └── friction_report.json    # Pre-computed friction metrics fallback
-    ├── frontend/
-    │   ├── demo-website/
-    │   │   ├── index.html          # Responsive demo client page
-    │   │   └── styles.css          # Demo styling
-    │   ├── actuator.js             # High-performance FLIP animation engine
-    │   ├── ghost-overlay.js        # Premium ML Cohort simulation visualizer
-    │   └── sensor.js               # Resilient, non-blocking telemetry capture script
-    └── tests/
-        ├── __init__.py
-        ├── conftest.py             # Pytest configuration & DEMO_MODE test fixtures
-        └── test_core_logic.py      # 30 rigorous unit & integration tests
-```
-
----
-
-##  Author & Attribution
-Built by **Akshit Sharma** as a final-year B.Tech engineering capstone project, demonstrating advanced proficiency in **Systems Architecture, API Design, Continuous Integration, and Applied Machine Learning**.
+[Report a page that behaves unexpectedly](https://github.com/Aksharma127/Headless_BAI_orignal/issues/new). Include your BAI version, a public URL without personal query parameters, the focus you tried, and what changed between **Original** and **Adapted**. Leave out personal data and account screenshots.

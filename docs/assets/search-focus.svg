@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 444" width="1200" height="444" role="img" aria-labelledby="title desc">
+  <title id="title">How search focus changes the order of a list</title>
+  <desc id="desc">Four sample results appear in two columns. Choosing Foundation as the focus moves Foundation press releases from fourth to first and leaves the other three results in their relative order.</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#102d47"/>
+      <stop offset=".63" stop-color="#38617e"/>
+      <stop offset="1" stop-color="#db9e81"/>
+    </linearGradient>
+    <linearGradient id="ridge" x2="0" y2="1">
+      <stop stop-color="#204862"/>
+      <stop offset="1" stop-color="#0b233a"/>
+    </linearGradient>
+    <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1.1" fill="#d3f3ff" opacity=".16"/>
+    </pattern>
+    <clipPath id="corners"><rect width="1200" height="444" rx="22"/></clipPath>
+    <g id="panel">
+      <rect y="9" width="484" height="344" rx="20" fill="#08182c" opacity=".21"/>
+      <rect width="484" height="344" rx="20" fill="#fff"/>
+      <path fill="#edf1f6" d="M20 0h444q20 0 20 20v58H0V20Q0 0 20 0Z"/>
+      <path d="M0 78h484M26 149h432M26 209h432M26 269h432" stroke="#dbe3eb"/>
+    </g>
+    <g id="arrow" fill="none" stroke="#77889c" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+      <path d="M-8 0H8M1-7l7 7-7 7"/>
+    </g>
+    <g id="book" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round">
+      <path d="M-10 8V-8q0-4 4-4H9V5H-6a3.5 3.5 0 1 0 0 7H9V5M-5-6H4"/>
+    </g>
+    <g id="tag" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round">
+      <path d="M-12-11h11L12 2 2 12-12-2Z"/><circle cx="-5.5" cy="-5" r="1.2"/>
+    </g>
+    <g id="news" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-12-6h5M-12-6V8q0 3 3 3H9q3 0 3-3v-19H-7V8q0 3-2 3M-2-5H7M-2 0H7M-2 5H3"/>
+    </g>
+    <g id="row1"><use xlink:href="#book" x="39" color="#506980"/><text x="70" y="8">Releases</text><use xlink:href="#arrow" x="444"/></g>
+    <g id="row2"><use xlink:href="#tag" x="39" color="#506980"/><text x="70" y="8">Python 3.8.11</text><use xlink:href="#arrow" x="444"/></g>
+    <g id="row3"><use xlink:href="#tag" x="39" color="#506980"/><text x="70" y="8">Python 3.8.12</text><use xlink:href="#arrow" x="444"/></g>
+    <g id="story"><use xlink:href="#news" x="39"/><text x="70" y="8">Foundation press releases</text><use xlink:href="#arrow" x="444"/></g>
+  </defs>
+  <g clip-path="url(#corners)">
+    <rect width="1200" height="444" fill="url(#sky)"/>
+    <rect width="1200" height="444" fill="url(#dots)"/>
+    <path fill="#8193a1" opacity=".68" d="M0 285 134 169 271 283 352 194 459 330 533 283 609 349 682 284 742 305 849 139 969 252 1107 119 1200 204V444H0Z"/>
+    <path fill="#f8bd9e" opacity=".93" d="m1096 207 11-88 93 85v24l-57-39-8 4-14-28-8 14Zm-642 129 79-53 76 66-48-29-24-24-3 12-10-9Z"/>
+    <path fill="#315774" d="M0 206 111 274 132 254 221 332 393 311 462 332 517 322 598 375 706 311 755 342 879 251 935 277 1054 137 1139 235 1200 272V444H0Z"/>
+    <path fill="url(#ridge)" d="M0 292 126 352 269 325 370 355 447 371 532 359 591 392 655 379 725 321 811 356 945 312 1040 335 1127 293 1200 249V444H0Z"/>
+    <path fill="#0b263d" d="M0 363 113 387 280 381 369 411 556 401 622 417 782 381 970 380 1150 335 1200 315V444H0Z"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="24" fill="#203148">
+    <g transform="translate(50 46)">
+      <use xlink:href="#panel"/>
+      <g stroke="#43566e" stroke-width="2.4" fill="none" stroke-linecap="round" transform="translate(39 39)">
+        <path d="M-11-8h22M-11 0h15M-11 8h9"/>
+      </g>
+      <text x="70" y="48" font-weight="700" font-size="27">Original</text>
+      <use xlink:href="#row1" y="119"/>
+      <use xlink:href="#row2" y="179"/>
+      <use xlink:href="#row3" y="239"/>
+      <use xlink:href="#story" y="299" color="#506980"/>
+    </g>
+    <g transform="translate(666 46)">
+      <use xlink:href="#panel"/>
+      <path transform="translate(24 24) scale(1.25)" fill="#ff5b1b" d="M0 6 12 0 24 6 12 12ZM0 10l12 6 12-6v4l-12 6-12-6ZM0 18l12 6 12-6v4l-12 6-12-6Z"/>
+      <text x="70" y="48" font-weight="700" font-size="27">Adapted</text>
+      <rect x="266" y="18" width="195" height="42" rx="21" fill="#fff" stroke="#d3dce5"/>
+      <g transform="translate(293 38)" stroke="#506980" stroke-linecap="round" stroke-width="2.3" fill="none"><circle r="7"/><path d="m5 5 6 6"/></g>
+      <text x="317" y="46" font-size="21" fill="#334861">Foundation</text>
+      <rect x="12" y="90" width="460" height="58" rx="9" fill="#ffebdc"/>
+      <rect x="12" y="96" width="5" height="46" rx="2.5" fill="#fa5d20"/>
+      <use xlink:href="#story" y="119" fill="#a1370b" font-weight="700" color="#c44614"/>
+      <use xlink:href="#row1" y="179"/>
+      <use xlink:href="#row2" y="239"/>
+      <use xlink:href="#row3" y="299"/>
+    </g>
+  </g>
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M534 345C638 345 560 165 650 165" fill="none" stroke="#15293a" opacity=".27" stroke-width="10"/>
+    <path d="M534 345C638 345 560 165 650 165" fill="none" stroke="#ff9353" stroke-width="6"/>
+    <circle cx="534" cy="345" r="8" fill="#ff6a27" stroke="#fff" stroke-width="4"/>
+    <path d="M636 152 652 165 636 178" fill="none" stroke="#ff9353" stroke-width="6"/>
+  </g>
+</svg>
