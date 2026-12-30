@@ -1,0 +1,82 @@
+name: BAI Browser Windows release
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - name: Check browser code and local ranking
+        shell: pwsh
+        run: |
+          foreach ($script in Get-ChildItem browser/ui -Filter *.js) {
+            node --check $script.FullName
+            if ($LASTEXITCODE) { throw "Invalid script $script" }
+          }
+          node --test browser/tests.mjs
+      - name: Build and compare installer with portable edition
+        shell: pwsh
+        run: |
+          ./browser/package.ps1
+          $version = [Reflection.AssemblyName]::GetAssemblyName((Resolve-Path 'browser/BAI Browser.exe').Path).Version.ToString(3)
+          if ("v$version" -ne $env:GITHUB_REF_NAME) {throw "Tag does not match assembly version"}
+          $dest = Join-Path $env:RUNNER_TEMP 'install-check'
+          $setup = Get-Item 'browser/dist/*-Setup.exe'
+          $run = Start-Process -FilePath $setup.FullName -WindowStyle Hidden -PassThru -Wait -ArgumentList '/VERYSILENT','/NOICONS','/SP-','/NORESTART','/SUPPRESSMSGBOXES',('/DIR="' + $dest + '"')
+          if ($run.ExitCode -ne 0) {throw "Setup returned $($run.ExitCode)"}
+          $unpacked = Join-Path $env:RUNNER_TEMP 'portable-check'
+          Expand-Archive -Path 'browser/dist/*-Portable.zip' -DestinationPath $unpacked
+          $root = Join-Path $unpacked 'BAI Browser'
+          foreach ($file in Get-ChildItem 'browser/dist/portable/BAI Browser' -Recurse -File) {
+            $relative = [IO.Path]::GetRelativePath((Resolve-Path 'browser/dist/portable/BAI Browser').Path,$file.FullName)
+            foreach ($dir in $root,$dest) {
+              $path = Join-Path $dir $relative
+              if ((Get-FileHash -LiteralPath $path).Hash -ne (Get-FileHash -LiteralPath $file.FullName).Hash) {throw "File mismatch for $relative"}
+            }
+          }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: windows-release
+          if-no-files-found: error
+          path: |
+            browser/dist/*-Setup.exe
+            browser/dist/*-Portable.zip
+            browser/dist/SHA256SUMS.txt
+            browser/RELEASE.md
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: windows-release
+      - name: Publish verified files for the existing tag
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum --check SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "BAI Browser $GITHUB_REF_NAME for Windows" --notes-file ../RELEASE.md \
+            *-Setup.exe *-Portable.zip SHA256SUMS.txt

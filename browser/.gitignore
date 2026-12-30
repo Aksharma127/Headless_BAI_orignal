@@ -1,0 +1,6 @@
+/*.dll
+/*.exe
+/WebView2-LICENSE.txt
+/WebView2-NOTICE.txt
+/dist/
+/node_modules/

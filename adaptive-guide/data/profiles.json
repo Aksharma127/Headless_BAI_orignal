@@ -1,0 +1,26 @@
+{
+  "Bargain Hunter": [
+    "pricing",
+    "hero",
+    "pricing",
+    "pricing",
+    "cta",
+    "pricing"
+  ],
+  "Feature Researcher": [
+    "features",
+    "hero",
+    "features",
+    "features",
+    "pricing",
+    "features"
+  ],
+  "Proof Seeker": [
+    "pricing",
+    "testimonials",
+    "testimonials",
+    "features",
+    "testimonials",
+    "testimonials"
+  ]
+}

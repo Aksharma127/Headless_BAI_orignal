@@ -5,6 +5,16 @@
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104+-009688.svg?logo=fastapi)](https://fastapi.tiangolo.com)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
+## BAI Browser for Windows
+
+[Download the latest release](https://github.com/Aksharma127/Headless_BAI_orignal/releases/latest) · [Browser source and build instructions](browser/) · [Adaptive guide and simulator](adaptive-guide/)
+
+Run the Windows x64 installer or extract the portable ZIP. Open a public page and choose **Adapt → Enable for this site**. BAI uses your search focus, section clicks and reading time to promote matching content on compatible pages. Choose **Original** to restore the website. Learning is optional and local to each site.
+
+The desktop browser runs independently of the original project described below. This unsigned prototype needs Microsoft Edge WebView2 and .NET Framework. Avoid sensitive browsing.
+
+## Original Headless BAI project
+
 > **Autonomous, machine-learning-powered UI layout engine that dynamically reconfigures web interfaces in real-time based on user interaction telemetry and behavioral intent cohorts.**
 
 ---
