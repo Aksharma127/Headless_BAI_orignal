@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - 'browser/**'
+      - 'LICENSE'
       - '.github/workflows/browser-release.yml'
     tags:
       - 'v*.*.*'
@@ -19,7 +20,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - name: Check out only the browser at the triggering commit
+      - name: Check out the browser and its license at the triggering commit
         shell: pwsh
         run: |
           # The legacy Chromium tree contains a gitlink without submodule metadata.
@@ -27,7 +28,7 @@ jobs:
           git init --quiet
           git fetch --no-tags --depth=1 "$env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY.git" $env:GITHUB_SHA
           if ($LASTEXITCODE -or (git rev-parse FETCH_HEAD) -ne $env:GITHUB_SHA) {throw "Could not verify source revision"}
-          git restore --source=FETCH_HEAD --worktree -- browser
+          git restore --source=FETCH_HEAD --worktree -- browser LICENSE
           if ($LASTEXITCODE) {throw "Browser checkout failed"}
       - uses: actions/setup-node@v6
         with:
@@ -53,6 +54,8 @@ jobs:
           $unpacked = Join-Path $env:RUNNER_TEMP 'portable-check'
           Expand-Archive -Path 'browser/dist/*-Portable.zip' -DestinationPath $unpacked
           $root = Join-Path $unpacked 'BAI Browser'
+          $stagedLicense = 'browser/dist/portable/BAI Browser/LICENSE'
+          if ((Get-FileHash -LiteralPath $stagedLicense).Hash -ne (Get-FileHash -LiteralPath 'LICENSE').Hash) {throw 'BAI license mismatch'}
           foreach ($file in Get-ChildItem 'browser/dist/portable/BAI Browser' -Recurse -File) {
             $relative = [IO.Path]::GetRelativePath((Resolve-Path 'browser/dist/portable/BAI Browser').Path,$file.FullName)
             foreach ($dir in $root,$dest) {

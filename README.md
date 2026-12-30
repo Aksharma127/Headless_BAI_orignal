@@ -1,6 +1,10 @@
 <h1 align="center"><img src="browser/ui/mark.svg" width="32" height="32" alt=""> BAI Browser</h1>
 
 <p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
+</p>
+
+<p align="center">
   <strong>Find the section you came for.</strong><br>
   BAI is a Windows browser that brings relevant sections higher on the page.<br>
   You choose which sites can adapt to your searches and reading habits.
@@ -66,6 +70,18 @@ The diagram shows a simplified example. Live results change, so try a word from 
 BAI uses CSS to change the visual order. Keyboard navigation and screen readers may still follow the underlying document order. Choose **Original** if the two sequences make navigation difficult.
 
 This release focuses on public web pages. Browser extensions and some sign-in and pop-up flows are unsupported.
+
+## Who handles a search?
+
+**The search engine ranks pages across the web. BAI ranks sections within the page you open.** You can skip the search engine entirely by opening a URL and entering a focus in the Adapt panel.
+
+| Step | Who handles it | What happens |
+| --- | --- | --- |
+| Find websites | Google, Bing, or DuckDuckGo | BAI opens a normal search URL. The provider receives the query and chooses the results and their initial order. No search API key is needed. |
+| Load the page | The website and [Microsoft Edge WebView2](https://learn.microsoft.com/en-us/microsoft-edge/webview2/) | The site supplies the content and layout. WebView2 runs the site's scripts and draws the page inside BAI. |
+| Adapt the view | BAI on your PC | On sites you enable, BAI scores headings, highlights a match, and can move existing cards. It can only work with content the site has loaded. |
+
+BAI learns separately for each enabled site on this PC. It needs no cloud AI service or shared database. What you read on one site cannot boost a heading on another, though your current search can follow you when you open a result in the same tab.
 
 ## How BAI chooses what comes first
 
@@ -166,8 +182,12 @@ See the [browser guide](browser/README.md#keyboard-shortcuts) for keyboard short
 - [Adaptive guide and simulator](adaptive-guide/README.md) — A separate FastAPI and SQLite app. The guide learns from readers who opt in. The simulator uses synthetic visits. Neither feeds the desktop browser.
 - [Original Headless BAI project](bai-final-year/) — The earlier backend, demo website, and [research documentation](bai-final-year/docs/ARCHITECTURE.md).
 
-**Licensing.** There is currently no top-level license file. See the [browser credits](browser/DESIGN.md) and [guide credits](adaptive-guide/DESIGN.md) for artwork, fonts, and third-party notices.
-
 ## Help improve the next release
 
 [Report a page that behaves unexpectedly](https://github.com/Aksharma127/Headless_BAI_orignal/issues/new). Include your BAI version, a public URL without personal query parameters, the focus you tried, and what changed between **Original** and **Adapted**. Leave out personal data and account screenshots.
+
+## License
+
+Akshit Sharma releases BAI's original code and documentation under the [MIT License](LICENSE). You can use, change, and redistribute them, including commercially. Keep the copyright and permission notices with copies or substantial portions.
+
+Third-party components retain their own terms. The [browser credits](browser/DESIGN.md) and [guide credits](adaptive-guide/DESIGN.md) cover fonts, icons, and artwork. The [archived Chromium files](patch_backup/) retain their [upstream license](docs/licenses/Chromium.txt). The Windows downloads include Microsoft's WebView2 license and notices.

@@ -28,6 +28,7 @@ try {
     }
     $ui = Join-Path $stage 'ui'
     New-Item -ItemType Directory -Path $ui -Force | Out-Null
+    Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\LICENSE') -Destination $stage
     foreach ($file in 'BAI Browser.exe','Microsoft.Web.WebView2.Core.dll','Microsoft.Web.WebView2.WinForms.dll',
                        'WebView2Loader.dll','WebView2-LICENSE.txt','WebView2-NOTICE.txt','Simple-Icons-LICENSE.md','README.md','DESIGN.md') {
         Copy-Item -LiteralPath $file -Destination $stage
